@@ -1,33 +1,78 @@
-# Sistema de Gestão para Associação de Pescadores
+# Sistema de Gestão de Associação de Pescadores
 
-Sistema web desenvolvido para modernizar e facilitar a administração de uma associação de pescadores, centralizando o cadastro de associados, o controle de mensalidades, pagamentos e informações administrativas.
+Sistema web desenvolvido para gerenciar as atividades administrativas de uma associação de pescadores, centralizando o cadastro de associados, o controle de mensalidades, pagamentos e informações administrativas.
 
-O projeto está sendo desenvolvido como um MVP, com foco em organização, segurança, manutenção e boas práticas de desenvolvimento Full Stack.
+O projeto está sendo desenvolvido como um MVP, priorizando organização, segurança, manutenibilidade e boas práticas de desenvolvimento.
+
+---
 
 ## Status do projeto
 
-<escape>🚧</escape> Em desenvolvimento.
+**Em desenvolvimento — MVP**
 
-Atualmente, estamos estruturando a infraestrutura, o backend e o ambiente de desenvolvimento. As funcionalidades de negócio serão implementadas gradualmente.
+### Implementado
 
-## Tecnologias
+- [x] Criação do repositório e estrutura inicial do projeto.
+- [x] Configuração do backend com NestJS e TypeScript.
+- [x] Configuração do frontend com React, TypeScript e Vite.
+- [x] Configuração do banco de dados MySQL 8.4.
+- [x] Configuração do TypeORM.
+- [x] Configuração do Docker e Docker Compose.
+- [x] Criação dos containers de backend, frontend e MySQL.
+- [x] Configuração da rede interna entre os containers.
+- [x] Configuração de volumes persistentes para o banco de dados.
+- [x] Healthcheck do MySQL.
+- [x] Conexão do NestJS com o MySQL.
+- [x] Configuração inicial do Git e GitHub.
+- [x] Organização das branches de desenvolvimento.
+
+### Em desenvolvimento
+
+- [ ] CRUD de associados.
+- [ ] Validação dos dados cadastrais.
+- [ ] Pesquisa e filtros de associados.
+- [ ] Paginação.
+- [ ] Histórico de alterações cadastrais.
+
+### Planejado
+
+- [ ] Autenticação e autorização.
+- [ ] Gerenciamento de usuários.
+- [ ] Controle de mensalidades.
+- [ ] Registro de pagamentos.
+- [ ] Pagamentos parciais.
+- [ ] Controle de mensalidades atrasadas.
+- [ ] Dashboard administrativo.
+- [ ] Relatórios financeiros.
+- [ ] Integração completa entre frontend e backend.
+- [ ] Testes automatizados.
+- [ ] Documentação da API.
+- [ ] Preparação para produção e deploy.
+
+---
+
+## Tecnologias utilizadas
 
 ### Backend
-- [Node.js](https://nodejs.org/)
-- [NestJS](https://nestjs.com/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [TypeORM](https://typeorm.io/)
-- [MySQL 8.4](https://www.mysql.com/)
-- JWT para autenticação
-- Bcrypt para hash de senhas
-- Class Validator e Class Transformer para validação
-- Swagger para documentação da API
+
+- Node.js
+- NestJS
+- TypeScript
+- TypeORM
+- MySQL 8.4
+- Passport
+- JWT
+- Bcrypt
+- Class Validator
+- Class Transformer
+- Swagger
 
 ### Frontend
-- [React](https://react.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
 - React Router DOM
 - Axios
 - React Hook Form
@@ -36,262 +81,367 @@ Atualmente, estamos estruturando a infraestrutura, o backend e o ambiente de des
 - Lucide React
 
 ### Infraestrutura e ferramentas
+
 - Docker
 - Docker Compose
-- Git e GitHub
-- MySQL Workbench / DBeaver
+- Git
+- GitHub
+- DBeaver / MySQL Workbench
 
-## Arquitetura
+---
 
-O backend seguirá o padrão Layered Architecture (Arquitetura em Camadas), separando as responsabilidades da aplicação:
+## Arquitetura do projeto
+
+O backend utiliza **Layered Architecture (Arquitetura em Camadas)**, separando as responsabilidades da aplicação.
+
+Fluxo de comunicação:
 
 ```text
-Controller → Service → Repository → Database
+Controller
+    |
+    v
+Service
+    |
+    v
+Repository
+    |
+    v
+Database
 ```
 
-- **Controller:** recebe as requisições HTTP e retorna as respostas.
-- **Service:** concentra as regras de negócio.
-- **Repository:** gerencia o acesso e a persistência dos dados.
-- **Database:** armazena as informações da aplicação.
+### Responsabilidades
 
-O projeto também utilizará DTOs, validações, migrations e módulos independentes no NestJS.
-
-## Funcionalidades
-
-### Gestão de associados
-- [ ] Cadastro de associados.
-- [ ] Listagem e consulta de associados.
-- [ ] Atualização cadastral.
-- [ ] Pesquisa por nome e CPF.
-- [ ] Filtros por situação.
-- [ ] Inativação de associados.
-- [ ] Histórico de alterações cadastrais.
-
-### Gestão de mensalidades
-- [ ] Geração de mensalidades.
-- [ ] Consulta por associado e competência.
-- [ ] Controle de mensalidades pendentes.
-- [ ] Identificação de mensalidades atrasadas.
-- [ ] Controle de pagamentos parciais.
-- [ ] Histórico financeiro.
-
-### Pagamentos
-- [ ] Registro de pagamentos.
-- [ ] Consulta de pagamentos.
-- [ ] Cálculo de saldo restante.
-- [ ] Identificação da forma de pagamento.
-
-### Autenticação e usuários
-- [ ] Login administrativo.
-- [ ] Autenticação JWT.
-- [ ] Gerenciamento de usuários.
-- [ ] Controle de permissões.
-- [ ] Proteção de rotas.
-
-### Dashboard
-- [ ] Total de associados.
-- [ ] Associados ativos e inativos.
-- [ ] Novos associados no mês.
-- [ ] Mensalidades pagas, pendentes e atrasadas.
-- [ ] Total arrecadado.
-- [ ] Gráficos administrativos.
-
-## Banco de dados
-
-Banco planejado: `associacao_pescadores`.
-
-Tabelas previstas:
-
-| Tabela | Responsabilidade |
+| Camada | Responsabilidade |
 |---|---|
-| `associados` | Dados cadastrais dos associados |
-| `mensalidades` | Competências, valores e vencimentos |
-| `pagamentos` | Registro dos pagamentos realizados |
-| `usuarios` | Usuários administrativos |
-| `historico_associados` | Histórico de alterações cadastrais |
+| Controller | Receber requisições HTTP e retornar respostas. |
+| Service | Implementar regras de negócio e validações. |
+| Repository | Centralizar o acesso e as operações no banco de dados. |
+| Database | Armazenar e relacionar os dados da aplicação. |
 
-### Principais regras de negócio
+Também serão utilizados DTOs para validar e padronizar os dados recebidos pela API.
 
-- Cada associado deverá possuir um CPF único.
-- Associados inativos não deverão receber novas mensalidades automaticamente.
-- Um associado não poderá possuir duas mensalidades para a mesma competência.
-- Uma mensalidade poderá receber pagamentos parciais.
-- O sistema deverá calcular o saldo restante de cada mensalidade.
-- Os registros financeiros e históricos deverão ser preservados.
-
-A estrutura será controlada por migrations do TypeORM, mantendo `synchronize: false`.
+---
 
 ## Estrutura do projeto
 
 ```text
-associacao-pescadores/
+Sistema_de_Gestão_de_Associação_de_Pescadores/
+│
 ├── backend/
 │   ├── src/
 │   │   ├── database/
-│   │   ├── modules/
-│   │   │   ├── auth/
-│   │   │   ├── usuarios/
-│   │   │   ├── associados/
-│   │   │   ├── mensalidades/
-│   │   │   ├── pagamentos/
-│   │   │   ├── dashboard/
-│   │   │   └── historico/
 │   │   ├── app.module.ts
 │   │   └── main.ts
+│   ├── test/
 │   ├── Dockerfile
-│   └── .env
+│   ├── .dockerignore
+│   ├── package.json
+│   └── tsconfig.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   ├── contexts/
-│   │   ├── types/
-│   │   └── utils/
-│   └── Dockerfile
+│   ├── public/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── package.json
+│   └── vite.config.ts
 │
 ├── docker-compose.yml
 ├── .env
-├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-A estrutura poderá evoluir conforme os módulos forem implementados.
+A estrutura será expandida conforme os módulos forem desenvolvidos.
+
+---
+
+## Banco de dados
+
+O projeto utiliza MySQL 8.4, com TypeORM como ferramenta de mapeamento objeto-relacional.
+
+**Banco de dados:** `associacao_pescadores`
+
+### Tabelas planejadas
+
+| Tabela | Finalidade |
+|---|---|
+| associados | Cadastro e gerenciamento dos associados. |
+| mensalidades | Controle das mensalidades por competência. |
+| pagamentos | Registro dos pagamentos realizados. |
+| usuarios | Usuários responsáveis pela administração do sistema. |
+| historico_associados | Registro das alterações cadastrais. |
+
+### Relacionamentos planejados
+
+- Um associado pode possuir várias mensalidades.
+- Uma mensalidade pode possuir vários pagamentos.
+- Um usuário pode registrar vários pagamentos.
+- Um associado pode possuir vários registros de histórico.
+
+### Boas práticas de banco de dados
+
+- Utilização de migrations para versionamento do banco.
+- `synchronize: false` no TypeORM.
+- CPF único por associado.
+- Chaves estrangeiras para integridade referencial.
+- Preservação do histórico financeiro.
+- Inativação de registros em vez de exclusão definitiva quando necessário.
+
+---
+
+## Regras de negócio planejadas
+
+### Associados
+
+- CPF não pode ser duplicado.
+- Campos obrigatórios devem ser validados.
+- Associados poderão ser ativados ou inativados.
+- A inativação não deverá excluir o histórico do associado.
+- Associados inativos não receberão novas mensalidades automaticamente.
+
+### Mensalidades
+
+- Cada associado poderá possuir apenas uma mensalidade por competência.
+- A geração das mensalidades considerará somente associados ativos.
+- Cada mensalidade terá valor e data de vencimento.
+- O sistema deverá identificar mensalidades pendentes, parcialmente pagas, pagas e atrasadas.
+
+### Pagamentos
+
+- Uma mensalidade poderá receber vários pagamentos.
+- O sistema deverá calcular automaticamente o saldo restante.
+- Pagamentos superiores ao saldo devido não serão permitidos.
+- Cada pagamento deverá registrar valor, data, forma de pagamento e usuário responsável.
+
+---
 
 ## Docker e ambiente de desenvolvimento
 
-A aplicação está planejada para executar três serviços independentes:
+A aplicação utiliza Docker Compose para executar os três serviços principais:
 
-| Serviço | Porta no computador |
-|---|---:|
-| Frontend | 5173 |
-| Backend | 3000 |
-| MySQL | 3307 |
+| Serviço | Container | Porta |
+|---|---|---|
+| Backend | associacao_backend | 3000 |
+| Frontend | associacao_frontend | 5173 |
+| MySQL | associacao_mysql | 3307 (host) / 3306 (container) |
 
-O MySQL utilizará a porta interna 3306. O mapeamento externo para 3307 evita conflitos com instalações locais de MySQL ou MariaDB.
+O MySQL utiliza volume persistente para preservar os dados mesmo quando os containers são reiniciados.
 
-O Docker Compose utilizará volumes persistentes para armazenar os dados do banco e facilitar o desenvolvimento.
+### Pré-requisitos
 
-### Executar o projeto
+- Docker instalado.
+- Docker Compose disponível.
+- Git instalado.
 
-Após a configuração do Docker Compose:
+### Configuração do ambiente
+
+Clone o repositório:
 
 ```bash
-docker compose config
+git clone https://github.com/GeovaneSilvaP/associacao-pescadores.git
+```
+
+Entre na pasta:
+
+```bash
+cd associacao-pescadores
+```
+
+Crie o arquivo `.env` na raiz do projeto com as variáveis necessárias:
+
+```env
+MYSQL_ROOT_PASSWORD=sua_senha_root
+MYSQL_DATABASE=associacao_pescadores
+MYSQL_USER=associacao_user
+MYSQL_PASSWORD=sua_senha
+
+DB_HOST=mysql
+DB_PORT=3306
+DB_USERNAME=associacao_user
+DB_PASSWORD=sua_senha
+DB_DATABASE=associacao_pescadores
+
+APP_PORT=3000
+FRONTEND_URL=http://localhost:5173
+VITE_API_URL=http://localhost:3000/api
+```
+
+Configure também as variáveis exigidas pelo backend em `backend/.env`, incluindo as credenciais de conexão com o banco e as configurações de ambiente utilizadas pela aplicação.
+
+**Importante:** os arquivos `.env` não devem ser enviados ao GitHub. Utilize credenciais próprias no seu ambiente.
+
+### Construir os containers
+
+```bash
 docker compose build
+```
+
+### Iniciar a aplicação
+
+```bash
 docker compose up -d
 ```
 
-Consultar os containers:
+### Verificar os containers
 
 ```bash
 docker compose ps
 ```
 
-Consultar logs:
+### Visualizar os logs
 
 ```bash
 docker compose logs -f
 ```
 
-Parar os containers sem remover os dados:
+Visualizar os logs de um serviço específico:
+
+```bash
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs -f mysql
+```
+
+### Parar os containers
 
 ```bash
 docker compose down
 ```
 
+Não utilize `docker compose down -v` durante o desenvolvimento sem ter certeza de que deseja apagar os volumes persistentes do banco de dados.
+
+### Acessos locais
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3000
+- API: http://localhost:3000/api
+- MySQL: `127.0.0.1:3307`
+
+---
+
+## Planejamento de desenvolvimento
+
+O desenvolvimento será dividido em etapas para facilitar a implementação, os testes e a manutenção.
+
+### Etapa 1 — Gerenciamento de associados
+
+- Criar módulo de associados no NestJS.
+- Criar entidade e migration.
+- Criar DTOs de criação e atualização.
+- Implementar Repository.
+- Implementar Service e regras de negócio.
+- Implementar Controller e endpoints REST.
+- Implementar listagem, pesquisa e paginação.
+- Implementar ativação e inativação.
+- Implementar testes.
+
+### Etapa 2 — Autenticação e usuários
+
+- Criar módulo de usuários.
+- Implementar cadastro e gerenciamento de usuários.
+- Implementar login.
+- Implementar autenticação JWT.
+- Implementar hash de senhas com Bcrypt.
+- Implementar autorização por perfil.
+- Proteger rotas administrativas.
+
+### Etapa 3 — Gerenciamento de mensalidades
+
+- Criar entidade e migration de mensalidades.
+- Implementar geração por competência.
+- Considerar somente associados ativos.
+- Implementar consulta por associado e competência.
+- Implementar controle de vencimentos.
+- Implementar atualização dos status.
+
+### Etapa 4 — Gerenciamento de pagamentos
+
+- Criar entidade e migration de pagamentos.
+- Implementar registro de pagamentos.
+- Implementar pagamentos parciais.
+- Calcular saldo restante.
+- Registrar forma e data de pagamento.
+- Identificar mensalidades quitadas e pendentes.
+
+### Etapa 5 — Dashboard administrativo
+
+- Total de associados.
+- Associados ativos e inativos.
+- Novos associados no mês.
+- Total de mensalidades pagas.
+- Total de mensalidades pendentes e atrasadas.
+- Arrecadação mensal.
+- Gráficos e indicadores administrativos.
+
+### Etapa 6 — Desenvolvimento do frontend
+
+- Criar layout administrativo.
+- Implementar tela de login.
+- Criar navegação protegida.
+- Implementar gerenciamento de associados.
+- Implementar gerenciamento de mensalidades.
+- Implementar gerenciamento de pagamentos.
+- Implementar dashboard.
+- Integrar as telas com a API.
+
+### Etapa 7 — Testes e finalização
+
+- Testes unitários.
+- Testes de integração.
+- Validação dos fluxos principais.
+- Tratamento padronizado de erros.
+- Revisão de segurança.
+- Documentação com Swagger.
+- Preparação para deploy.
+
+---
+
 ## Estratégia de branches
 
-O projeto utiliza Git Flow simplificado.
+O projeto utiliza uma estratégia simplificada baseada no Git Flow.
 
-| Branch | Finalidade |
+| Branch | Responsabilidade |
 |---|---|
-| `main` | Versões estáveis do projeto |
-| `develop` | Integração das funcionalidades |
-| `feature/*` | Desenvolvimento de funcionalidades específicas |
-
-Exemplos de branches:
-
-```text
-main
-develop
-├── feature/docker-setup
-├── feature/associados
-├── feature/mensalidades
-├── feature/pagamentos
-├── feature/auth
-└── feature/dashboard
-```
+| `main` | Versão estável do projeto. |
+| `develop` | Integração das funcionalidades. |
+| `feature/*` | Desenvolvimento de novas funcionalidades. |
+| `fix/*` | Correções específicas. |
 
 ### Fluxo de desenvolvimento
 
-1. Criar uma branch `feature/*` a partir de `develop`.
-2. Desenvolver a funcionalidade.
-3. Realizar testes e validações.
-4. Abrir Pull Request para `develop`.
-5. Integrar as funcionalidades.
-6. Quando a versão estiver estável, integrar `develop` em `main`.
+```text
+main
+  |
+  └── develop
+        |
+        ├── feature/docker-setup
+        ├── feature/associados
+        ├── feature/autenticacao
+        ├── feature/mensalidades
+        ├── feature/pagamentos
+        └── feature/dashboard
+```
 
-## Progresso do desenvolvimento
+As funcionalidades serão desenvolvidas em branches próprias e posteriormente integradas à `develop`. Quando o projeto atingir uma versão estável, as alterações serão integradas à `main`.
 
-### Etapas iniciadas ou preparadas
-- [x] Definição do objetivo e escopo inicial do MVP.
-- [x] Escolha das tecnologias do backend.
-- [x] Criação inicial do projeto NestJS.
-- [x] Instalação das dependências principais do backend.
-- [x] Definição da arquitetura em camadas.
-- [x] Definição da utilização de MySQL e TypeORM.
-- [x] Planejamento da configuração do banco e variáveis de ambiente.
-- [x] Definição da estrutura inicial do frontend.
-- [x] Planejamento dos Dockerfiles.
-- [x] Planejamento do Docker Compose.
+### Padrão de commits
 
-### Próximas etapas
-- [ ] Finalizar e validar o Docker Compose.
-- [ ] Validar a conexão entre NestJS e MySQL.
-- [ ] Configurar migrations do TypeORM.
-- [ ] Implementar o módulo de associados.
-- [ ] Implementar o módulo de mensalidades.
-- [ ] Implementar o módulo de pagamentos.
-- [ ] Implementar autenticação e autorização.
-- [ ] Implementar dashboard.
-- [ ] Desenvolver as telas e integrar o frontend.
-- [ ] Implementar testes automatizados.
-
-> Os itens marcados como planejados ainda precisam ser implementados e validados no ambiente de desenvolvimento.
-
-## Convenção de commits
-
-Utilizaremos mensagens de commit padronizadas, seguindo uma convenção baseada em Conventional Commits:
+Serão utilizadas mensagens seguindo o padrão Conventional Commits:
 
 ```text
 feat: adiciona cadastro de associados
 fix: corrige validação de CPF
-refactor: reorganiza camada de serviços
-docs: atualiza documentação do projeto
-test: adiciona testes do módulo de associados
-chore: configura Docker Compose
+refactor: reorganiza camada de services
+test: adiciona testes de associados
+docs: atualiza documentação
+chore: configura ambiente Docker
 ```
-
-## Segurança
-
-- Arquivos `.env` não devem ser enviados ao GitHub.
-- Credenciais e senhas reais não devem ser incluídas no código.
-- Utilizar `.env.example` para documentar as variáveis necessárias.
-- Senhas de usuários devem ser armazenadas com hash seguro.
-- Endpoints privados deverão exigir autenticação e autorização.
-
-## Objetivo final
-
-Entregar um sistema web administrativo completo, seguro e organizado para uma associação de pescadores, facilitando a gestão dos associados e o controle financeiro da instituição.
 
 ---
 
-**Projeto em desenvolvimento.**
+## Objetivo final
 
-As informações deste README serão atualizadas conforme novas funcionalidades, configurações e melhorias forem implementadas.
+Entregar um sistema web administrativo que facilite a gestão da associação de pescadores, reduzindo controles manuais e centralizando informações cadastrais e financeiras em uma única aplicação.
+
+O projeto também busca aplicar boas práticas de engenharia de software, arquitetura em camadas, versionamento, containerização, testes automatizados e desenvolvimento Full Stack.
