@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 import { DatabaseModule } from './database/database.module.js';
+import { AssociadosModule } from './associados/associados.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,6 +20,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     DatabaseModule,
+
+    AssociadosModule,
   ],
 })
 export class AppModule {}
