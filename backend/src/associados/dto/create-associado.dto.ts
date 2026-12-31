@@ -22,6 +22,7 @@ import { TipoAssociado } from '../enums/tipo-associado.enum.js';
 import { IsCpf } from '../../common/validators/is-cpf.validator.js';
 
 import { CreateEnderecoAssociadoDto } from './create-endereco-associado.dto.js';
+import { CreateAtividadeAssociadoDto } from './create-atividade-associado.dto.js';
 
 export class CreateAssociadoDto {
   @ApiProperty({
@@ -362,4 +363,12 @@ export class CreateAssociadoDto {
   @ValidateNested()
   @Type(() => CreateEnderecoAssociadoDto)
   endereco: CreateEnderecoAssociadoDto;
+
+  @ApiProperty({
+    description: 'Dados da atividade exercida pelo associado.',
+    type: CreateAtividadeAssociadoDto,
+  })
+  @ValidateNested()
+  @Type(() => CreateAtividadeAssociadoDto)
+  atividade: CreateAtividadeAssociadoDto;
 }

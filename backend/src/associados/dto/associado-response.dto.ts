@@ -7,6 +7,7 @@ import { TipoAssociado } from '../enums/tipo-associado.enum.js';
 import { StatusAssociado } from '../enums/status-associado.enum.js';
 
 import { EnderecoAssociadoResponseDto } from './endereco-associado-response.dto.js';
+import { AtividadeAssociadoResponseDto } from './atividade-associado-response.dto.js';
 
 export class AssociadoResponseDto {
   @ApiProperty({ example: 1 })
@@ -130,6 +131,13 @@ export class AssociadoResponseDto {
     type: EnderecoAssociadoResponseDto,
   })
   endereco: EnderecoAssociadoResponseDto;
+
+  @ApiProperty({
+    description: 'Dados da atividade exercida pelo associado.',
+    type: AtividadeAssociadoResponseDto,
+    nullable: true,
+  })
+  atividade: AtividadeAssociadoResponseDto | null;
 
   @ApiProperty({
     description: 'Data de criação do cadastro.',

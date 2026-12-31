@@ -10,6 +10,7 @@ import {
 import type { Relation } from 'typeorm';
 
 import { EnderecoAssociado } from './endereco-associado.entity.js';
+import { AtividadeAssociado } from './atividade-associado.entity.js';
 
 import { Sexo } from '../enums/sexo.enum.js';
 import { EstadoCivil } from '../enums/estado-civil.enum.js';
@@ -186,6 +187,11 @@ export class Associado {
     nullable: false,
   })
   endereco: Relation<EnderecoAssociado>;
+
+  @OneToOne(() => AtividadeAssociado, (atividade) => atividade.associado, {
+    cascade: ['insert', 'update'],
+  })
+  atividade: Relation<AtividadeAssociado> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

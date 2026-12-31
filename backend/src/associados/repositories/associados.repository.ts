@@ -24,6 +24,7 @@ export class AssociadosRepository {
       where: { id },
       relations: {
         endereco: true,
+        atividade: true,
       },
     });
   }
@@ -47,7 +48,8 @@ export class AssociadosRepository {
 
     const query = this.repository
       .createQueryBuilder('associado')
-      .leftJoinAndSelect('associado.endereco', 'endereco');
+      .leftJoinAndSelect('associado.endereco', 'endereco')
+      .leftJoinAndSelect('associado.atividade', 'atividade');
 
     if (nome) {
       query.andWhere('associado.nomeCompleto LIKE :nome', {

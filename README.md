@@ -1,765 +1,234 @@
-# Sistema de Gestão de Associação de Pescadores
+# 🎣 Sistema de Gestão de Associação de Pescadores
 
-Sistema web para gerenciamento administrativo de uma associação de pescadores, desenvolvido para centralizar o cadastro de associados, o controle de mensalidades e as atividades administrativas.
+Sistema web para a administração de uma associação de pescadores: centraliza o cadastro de associados e suas atividades pesqueiras e, futuramente, o controle de mensalidades.
 
-**Status:** Em desenvolvimento — MVP.
+**Status:** em desenvolvimento (MVP). O módulo de associados está implementado no backend, ainda sem testes automatizados.
 
----
+> ⚠️ **A API ainda não tem autenticação.** Como o sistema lida com dados pessoais, não a exponha em rede pública e use apenas dados fictícios no desenvolvimento.
 
-## 1. Objetivo do projeto
+## Sumário
 
-O objetivo é desenvolver um sistema de gestão que permita à administração da associação controlar seus associados, mensalidades e informações administrativas em um único ambiente.
+- [Tecnologias](#tecnologias)
+- [Como executar](#como-executar)
+- [Funcionalidades](#funcionalidades)
+- [API](#api)
+- [Arquitetura](#arquitetura)
+- [Banco de dados](#banco-de-dados)
+- [Comandos úteis](#comandos-úteis)
+- [Contribuição](#contribuição)
+- [Roadmap](#roadmap)
 
-O MVP está sendo desenvolvido por etapas, começando pelo backend e pela estrutura do banco de dados.
+## Tecnologias
 
-### Funcionalidades previstas
-
-- Cadastro e gerenciamento de associados.
-- Consulta e pesquisa de associados.
-- Controle de mensalidades.
-- Registro de pagamentos.
-- Identificação de mensalidades pendentes e atrasadas.
-- Autenticação e autorização de usuários.
-- Dashboard administrativo.
-- Interface web para utilização do sistema.
-
----
-
-## 2. Tecnologias utilizadas
-
-### Backend
-
-- Node.js 22+
-- NestJS
-- TypeScript
-- TypeORM
-- MySQL 8.4
-- class-validator
-- class-transformer
-- Swagger / OpenAPI
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-
-### Infraestrutura
-
-- Docker
-- Docker Compose
-- MySQL 8.4
-
-### Ferramentas de desenvolvimento
-
-- Git e GitHub
-- DBeaver ou MySQL Workbench
-- Postman
-- Visual Studio Code ou outro editor de código
-
----
-
-## 3. Arquitetura do projeto
-
-O backend utiliza uma arquitetura em camadas, separando as responsabilidades da aplicação.
-
-```text
-Controller → Service → Repository → Database
-```
-
-### Responsabilidades
-
-- **Controller:** recebe as requisições HTTP, encaminha os dados e retorna as respostas.
-- **Service:** concentra as regras de negócio e coordena as operações.
-- **Repository:** realiza as operações de consulta e persistência no banco.
-- **DTOs:** definem e validam os dados recebidos e documentam os dados retornados pela API.
-- **Entities:** representam as tabelas e os relacionamentos do banco de dados.
-- **Enums:** definem valores permitidos para propriedades específicas.
-- **Validators:** implementam validações personalizadas, como a validação de CPF.
-- **Migrations:** controlam a evolução da estrutura do banco de dados.
-
-### Estrutura atual do backend
-
-```text
-backend/
-└── src/
-    ├── app.module.ts
-    │
-    ├── associados/
-    │   ├── associados.controller.ts
-    │   ├── associados.module.ts
-    │   ├── associados.service.ts
-    │   │
-    │   ├── dto/
-    │   │   ├── associado-response.dto.ts
-    │   │   ├── create-associado.dto.ts
-    │   │   ├── create-endereco-associado.dto.ts
-    │   │   ├── endereco-associado-response.dto.ts
-    │   │   ├── filter-associado.dto.ts
-    │   │   ├── update-associado.dto.ts
-    │   │   └── update-endereco-associado.dto.ts
-    │   │
-    │   ├── entities/
-    │   │   ├── associado.entity.ts
-    │   │   └── endereco-associado.entity.ts
-    │   │
-    │   ├── enums/
-    │   │   ├── alfabetizacao.enum.ts
-    │   │   ├── estado-civil.enum.ts
-    │   │   ├── sexo.enum.ts
-    │   │   ├── status-associado.enum.ts
-    │   │   └── tipo-associado.enum.ts
-    │   │
-    │   └── repositories/
-    │       └── associados.repository.ts
-    │
-    ├── common/
-    │   └── validators/
-    │       └── is-cpf.validator.ts
-    │
-    └── database/
-        ├── database.module.ts
-        ├── data-source.ts
-        └── migrations/
-            └── 1798062312700-CreateAssociados.ts
-```
-
----
-
-## 4. Funcionalidades implementadas
-
-### 4.1. Módulo de associados
-
-O módulo de associados é a primeira funcionalidade principal do sistema.
-
-Atualmente, permite:
-
-- Cadastrar associados.
-- Consultar um associado pelo ID.
-- Listar associados.
-- Filtrar associados por nome, CPF e status.
-- Atualizar parcialmente os dados cadastrais.
-- Atualizar parcialmente o endereço.
-- Inativar associados.
-
-### 4.2. Cadastro de associados
-
-O cadastro contempla informações pessoais, documentos, dados de contato e endereço residencial.
-
-Principais campos:
-
-- Nome completo.
-- CPF.
-- Data de nascimento.
-- Sexo.
-- Estado civil.
-- Escolaridade.
-- Profissão.
-- Nome da mãe e do pai.
-- RG, CNH e passaporte.
-- PIS, NIT, NIS e PASEP.
-- Título de eleitor.
-- WhatsApp e telefone fixo.
-- E-mail.
-- Endereço residencial.
-
-O endereço é obrigatório no cadastro.
-
-### 4.3. Validação de CPF
-
-Foi implementado um validador personalizado utilizando `class-validator`.
-
-O validador:
-
-- Verifica se o CPF possui 11 dígitos.
-- Rejeita sequências de números repetidos.
-- Calcula e verifica os dígitos verificadores.
-
-Também existe uma proteção contra CPF duplicado.
-
-A duplicidade é verificada antes da persistência e conflitos de unicidade retornados pelo MySQL são tratados para evitar problemas em operações concorrentes.
-
-**Resposta esperada para CPF duplicado:** HTTP 409 Conflict.
-
-### 4.4. Atualização parcial
-
-A atualização utiliza `PATCH`, permitindo modificar somente os campos enviados.
-
-O endereço também aceita atualizações parciais.
-
-Exemplo:
-
-```json
-{
-  "endereco": {
-    "cidade": "Cajari"
-  }
-}
-```
-
-Nesse caso, somente a cidade é atualizada, preservando os demais dados do endereço.
-
-### 4.5. Inativação de associados
-
-A inativação não exclui fisicamente o registro do banco.
-
-O sistema altera o status do associado:
-
-- `ativo`
-- `inativo`
-
-Se o associado já estiver inativo, uma nova tentativa de inativação retorna HTTP 409 Conflict.
-
-Essa abordagem preserva o histórico cadastral.
-
-### 4.6. Filtros e paginação
-
-A listagem aceita os seguintes parâmetros:
-
-| Parâmetro | Descrição |
+| Camada | Tecnologias |
 |---|---|
-| `nome` | Busca parcial pelo nome |
-| `cpf` | Filtra pelo CPF |
-| `status` | Filtra por ativo ou inativo |
-| `pagina` | Número da página |
-| `limite` | Quantidade de registros por página |
+| Backend | Node.js 22+, NestJS, TypeScript, TypeORM, class-validator, class-transformer, Swagger |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Banco e infraestrutura | MySQL 8.4, Docker, Docker Compose |
 
-Valores padrão:
+## Como executar
 
-- `pagina`: 1.
-- `limite`: 10.
-- Limite máximo: 100 registros por página.
+### Pré-requisitos
 
-A resposta da listagem contém:
+- Git
+- Node.js 22 ou superior e npm
+- Docker e Docker Compose
 
-- `dados`
-- `total`
-- `pagina`
-- `limite`
-- `totalPaginas`
-- `temPaginaAnterior`
-- `temProximaPagina`
-
----
-
-## 5. Endpoints da API
-
-Prefixo global:
-
-```text
-/api
-```
-
-### Associados
-
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/api/associados` | Cadastrar associado |
-| GET | `/api/associados` | Listar associados |
-| GET | `/api/associados/:id` | Buscar associado por ID |
-| PATCH | `/api/associados/:id` | Atualizar associado |
-| PATCH | `/api/associados/:id/inativar` | Inativar associado |
-
-### Exemplos de utilização
-
-Cadastrar associado:
-
-```http
-POST /api/associados
-```
-
-Listar associados:
-
-```http
-GET /api/associados
-```
-
-Filtrar por nome e status:
-
-```http
-GET /api/associados?nome=João&status=ativo
-```
-
-Filtrar por CPF:
-
-```http
-GET /api/associados?cpf=52998224725
-```
-
-Paginação:
-
-```http
-GET /api/associados?pagina=1&limite=10
-```
-
-Consultar por ID:
-
-```http
-GET /api/associados/1
-```
-
-Atualizar:
-
-```http
-PATCH /api/associados/1
-```
-
-Inativar:
-
-```http
-PATCH /api/associados/1/inativar
-```
-
----
-
-## 6. Validação e tratamento de requisições
-
-O backend utiliza `ValidationPipe` global com as seguintes configurações:
-
-```typescript
-app.useGlobalPipes(
-  new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }),
-);
-```
-
-Essas configurações permitem:
-
-- Remover propriedades não declaradas nos DTOs.
-- Rejeitar propriedades não permitidas.
-- Transformar os valores recebidos de acordo com os tipos definidos nos DTOs.
-
-Bibliotecas utilizadas:
-
-- `class-validator`
-- `class-transformer`
-
-### Principais respostas HTTP
-
-| Código | Significado |
-|---|---|
-| 200 | Operação realizada com sucesso |
-| 201 | Recurso criado |
-| 400 | Dados ou parâmetros inválidos |
-| 404 | Registro não encontrado |
-| 409 | Conflito de dados ou operação não permitida |
-
----
-
-## 7. Documentação da API — Swagger
-
-A documentação da API utiliza Swagger com OpenAPI.
-
-O acesso local é:
-
-```text
-http://localhost:3000/api/docs
-```
-
-A documentação contempla:
-
-- Agrupamento dos endpoints.
-- Descrição das operações.
-- Parâmetros de rota.
-- Parâmetros de consulta.
-- DTOs de requisição.
-- Exemplos de dados.
-- Códigos e descrições de respostas.
-- Modelos de resposta.
-
-Os DTOs de resposta já foram criados e estão sendo integrados gradualmente aos endpoints.
-
----
-
-## 8. Banco de dados
-
-Banco utilizado:
-
-```text
-associacao_pescadores
-```
-
-### Configuração
-
-| Configuração | Valor |
-|---|---|
-| Banco | MySQL 8.4 |
-| Host no Docker | `mysql` |
-| Porta no Docker | `3306` |
-| Host local | `127.0.0.1` |
-| Porta local publicada | `3307` |
-
-### Tabelas
-
-| Tabela | Responsabilidade |
-|---|---|
-| `associados` | Armazena os dados cadastrais dos associados |
-| `enderecos_associados` | Armazena o endereço de cada associado |
-| `migrations` | Registra as migrations executadas pelo TypeORM |
-
-### Relacionamento
-
-O relacionamento entre associados e endereços é de um para um (OneToOne).
-
-```text
-associados
-    |
-    | 1:1
-    |
-enderecos_associados
-```
-
-A tabela `enderecos_associados` possui uma chave estrangeira `associado_id`, que referencia `associados.id`.
-
-O endereço é persistido em conjunto com o associado por meio de operações em cascata de inserção e atualização.
-
-### Migrations
-
-O projeto utiliza migrations do TypeORM.
-
-Migration inicial:
-
-```text
-1798062312700-CreateAssociados.ts
-```
-
-A configuração utiliza:
-
-```typescript
-synchronize: false
-```
-
-As alterações estruturais do banco devem ser realizadas por migrations, evitando alterações automáticas e não controladas no schema.
-
----
-
-## 9. Docker e infraestrutura
-
-O projeto utiliza Docker Compose para organizar os serviços.
-
-Serviços previstos na configuração:
-
-- `mysql`
-- `backend`
-- `frontend`
-
-Containers:
-
-- `associacao_mysql`
-- `associacao_backend`
-- `associacao_frontend`
-
-O banco utiliza volume persistente:
-
-```text
-mysql_data
-```
-
-Isso permite preservar os dados mesmo quando os containers são recriados.
-
-**Importante:** não utilize `docker compose down -v` para desligar o projeto, pois essa opção remove os volumes e pode apagar os dados persistidos do banco.
-
----
-
-## 10. Requisitos para executar o projeto
-
-Instale previamente:
-
-- Git.
-- Node.js 22 ou superior.
-- npm.
-- Docker.
-- Docker Compose.
-
-Um cliente MySQL, como DBeaver ou MySQL Workbench, é opcional.
-
----
-
-## 11. Como obter o projeto em outro computador
-
-Clone o repositório:
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/GeovaneSilvaP/associacao-pescadores.git
-```
-
-Entre na pasta:
-
-```bash
 cd associacao-pescadores
-```
-
-Confira as branches disponíveis:
-
-```bash
-git branch -a
-```
-
-Para continuar o desenvolvimento do módulo de associados:
-
-```bash
 git checkout feature/associados
-git pull origin feature/associados
 ```
 
----
-
-## 12. Configuração das variáveis de ambiente
-
-O projeto utiliza arquivos de ambiente para armazenar configurações locais e credenciais.
-
-Crie os arquivos a partir dos modelos:
+### 2. Configurar o ambiente
 
 ```bash
 cp .env.example .env
 cp backend/.env.example backend/.env
 ```
 
-Preencha os arquivos com as configurações correspondentes ao ambiente local.
+Revise os valores conforme o seu ambiente. **Nunca versione arquivos `.env`**; os `.env.example` devem conter apenas valores fictícios ou não sensíveis.
 
-**Nunca versione arquivos `.env` ou compartilhe senhas e chaves secretas.**
+| Onde o backend ou comando roda | Host do MySQL | Porta |
+|---|---|---|
+| Dentro do Docker Compose | `mysql` | `3306` |
+| Direto no computador | `127.0.0.1` | `3307` |
 
-Os arquivos `.env.example` devem conter apenas nomes de variáveis e valores fictícios ou não sensíveis.
-
-### Diferença entre as conexões
-
-Quando o backend é executado dentro do Docker Compose, ele acessa o banco pelo nome do serviço:
-
-```text
-Host: mysql
-Porta: 3306
-```
-
-Quando as migrations são executadas diretamente no computador, utilizando o ambiente local do backend:
-
-```text
-Host: 127.0.0.1
-Porta: 3307
-```
-
-O banco utilizado nos dois casos é:
-
-```text
-associacao_pescadores
-```
-
-As credenciais devem corresponder às configurações definidas no ambiente.
-
----
-
-## 13. Instalação das dependências
-
-Entre na pasta do backend:
-
-```bash
-cd backend
-```
-
-Instale as dependências:
-
-```bash
-npm ci
-```
-
-O comando `npm ci` utiliza o `package-lock.json` para instalar as versões registradas no projeto.
-
----
-
-## 14. Inicialização do banco de dados
-
-Na raiz do projeto, execute:
+### 3. Subir o banco e executar as migrations
 
 ```bash
 docker compose up -d mysql
-```
+docker compose ps          # aguarde o MySQL ficar "healthy"
 
-Confira os containers:
-
-```bash
-docker compose ps
-```
-
-Aguarde até que o MySQL esteja saudável.
-
-### Executar as migrations
-
-Depois de configurar `backend/.env` para a conexão local com o MySQL:
-
-```bash
 cd backend
-npm run migration:run
+npm ci
+npm run migration:run      # usa a conexão local (127.0.0.1:3307)
+cd ..
 ```
 
-Para verificar as migrations:
-
-```bash
-npm run migration:show
-```
-
----
-
-## 15. Executar a aplicação
-
-Na raiz do projeto:
+### 4. Iniciar a aplicação
 
 ```bash
 docker compose up -d --build
+docker compose ps          # mostra os serviços e as portas publicadas
 ```
 
-Confira os serviços:
+Documentação interativa da API: <http://localhost:3000/api/docs>
 
-```bash
-docker compose ps
+Para rodar o backend fora do Docker, use `npm run start:dev` dentro de `backend/`. Não deixe o container `backend` ativo ao mesmo tempo se ambos usarem a mesma porta.
+
+> ⚠️ **Não use `docker compose down -v`** para desligar o projeto: a opção `-v` remove o volume `mysql_data` e apaga os dados do banco.
+
+## Funcionalidades
+
+### Implementadas (associados)
+
+- Cadastro com dados pessoais, documentos, contato, endereço e atividade pesqueira
+- Consulta por ID e listagem paginada, com filtros por nome, CPF e status
+- Atualização parcial (`PATCH`) de dados, endereço e atividade
+- Inativação sem exclusão física, preservando o histórico
+- Validação de CPF (11 dígitos, sequências repetidas e dígitos verificadores) e bloqueio de duplicidade, inclusive em operações concorrentes
+
+### Previstas
+
+Mensalidades e pagamentos, autenticação e autorização, dashboard administrativo e interface web.
+
+### Regras do cadastro
+
+- **Endereço:** obrigatório no cadastro.
+- **Atividade pesqueira:** obrigatória em novos cadastros, com `grupoAlvoPesca` e `localPesca`.
+- **Registros antigos:** podem não ter atividade (`atividade: null`). Para criá-la via `PATCH`, envie os dois campos obrigatórios.
+- **Inativação:** altera o status para `inativo`. Inativar novamente retorna `409`.
+
+<details>
+<summary>Campos do cadastro</summary>
+
+- **Pessoais:** nome completo, CPF, data de nascimento, sexo, estado civil, escolaridade, profissão, alfabetização, tipo de associado, nome da mãe e do pai
+- **Documentos:** RG, CNH, passaporte, PIS, NIT, NIS, PASEP e título de eleitor
+- **Contato:** WhatsApp, telefone fixo e e-mail
+- **Endereço:** CEP, logradouro, número, complemento, bairro, cidade, estado e ponto de referência
+- **Atividade:** grupo-alvo, ambiente, local e categoria de pesca, forma de atuação, animais de produção rural, UF, município, local e nome do ponto de pesca
+
+</details>
+
+## API
+
+Prefixo global: `/api`
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/associados` | Cadastra associado, endereço e atividade |
+| `GET` | `/api/associados` | Lista associados |
+| `GET` | `/api/associados/:id` | Busca por ID |
+| `PATCH` | `/api/associados/:id` | Atualiza parcialmente |
+| `PATCH` | `/api/associados/:id/inativar` | Inativa |
+
+### Filtros e paginação
+
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `nome` | Busca parcial pelo nome | — |
+| `cpf` | Filtra pelo CPF | — |
+| `status` | `ativo` ou `inativo` | — |
+| `pagina` | Número da página | `1` |
+| `limite` | Registros por página (máx. 100) | `10` |
+
+```http
+GET /api/associados?nome=João&status=ativo&pagina=1&limite=10
 ```
 
-### Acompanhar os logs
+A resposta contém `dados`, `total`, `pagina`, `limite`, `totalPaginas`, `temPaginaAnterior` e `temProximaPagina`.
 
-Todos os serviços:
+### Exemplo de atualização parcial
 
-```bash
-docker compose logs -f
+```http
+PATCH /api/associados/1
+Content-Type: application/json
 ```
 
-Somente backend:
-
-```bash
-docker compose logs -f backend
+```json
+{
+  "endereco": { "cidade": "Cajari" },
+  "atividade": { "municipio": "São José de Ribamar" }
+}
 ```
 
-Somente frontend:
+Somente os campos enviados são alterados (este exemplo considera que o associado já tem atividade cadastrada).
 
-```bash
-docker compose logs -f frontend
-```
+### Respostas HTTP
 
-As portas publicadas e os endereços de acesso podem ser conferidos com:
+| Código | Significado |
+|---|---|
+| `200` | Sucesso |
+| `201` | Recurso criado |
+| `400` | Dados ou parâmetros inválidos |
+| `404` | Registro não encontrado |
+| `409` | CPF duplicado ou associado já inativo |
 
-```bash
-docker compose ps
-```
+A validação é global (`ValidationPipe` com `whitelist`, `forbidNonWhitelisted` e `transform`): propriedades não declaradas nos DTOs fazem a requisição ser rejeitada.
 
-### Executar o backend localmente
-
-Também é possível executar o backend diretamente no computador, utilizando o banco iniciado pelo Docker.
-
-Entre na pasta:
-
-```bash
-cd backend
-```
-
-Instale as dependências, caso ainda não tenha feito:
-
-```bash
-npm ci
-```
-
-Inicie o servidor em modo de desenvolvimento:
-
-```bash
-npm run start:dev
-```
-
-Nesse modo, a configuração local deve utilizar `127.0.0.1:3307` para acessar o MySQL publicado pelo Docker.
-
-Evite iniciar simultaneamente o backend local e o container backend se ambos estiverem configurados para utilizar a mesma porta HTTP.
-
----
-
-## 16. Comandos úteis do backend
-
-Execute os comandos dentro da pasta `backend`.
-
-### Desenvolvimento
-
-```bash
-npm run start:dev
-```
-
-### Build
-
-```bash
-npm run build
-```
-
-### Migrations
-
-Gerar uma migration:
-
-```bash
-npm run migration:generate -- src/database/migrations/NomeDaMigration
-```
-
-Executar migrations pendentes:
-
-```bash
-npm run migration:run
-```
-
-Verificar migrations:
-
-```bash
-npm run migration:show
-```
-
-Reverter a última migration:
-
-```bash
-npm run migration:revert
-```
-
-### TypeORM
-
-Executar o CLI local:
-
-```bash
-npm run typeorm -- version
-```
-
----
-
-## 17. Git e organização das branches
-
-O projeto utiliza um fluxo de desenvolvimento baseado em branches.
+## Arquitetura
 
 ```text
-main
- └── develop
-       └── feature/nome-da-funcionalidade
+Controller → Service → Repository → Database
 ```
 
-### Branches
-
-- `main`: versão estável do projeto.
-- `develop`: integração das funcionalidades.
-- `feature/*`: desenvolvimento de funcionalidades específicas.
-
-Branch atual de desenvolvimento:
+- **Controller:** recebe as requisições e retorna as respostas.
+- **Service:** concentra as regras de negócio.
+- **Repository:** consulta e persiste os dados.
 
 ```text
-feature/associados
+backend/src/
+├── app.module.ts
+├── main.ts
+├── associados/
+│   ├── associados.{controller,module,service}.ts
+│   ├── dto/            # entrada, filtros e respostas
+│   ├── entities/       # associado, endereço e atividade
+│   ├── enums/          # valores permitidos
+│   └── repositories/
+├── common/validators/  # validação de CPF
+└── database/           # módulo, data source e migrations
 ```
 
-### Padrão de commits
+## Banco de dados
 
-O projeto utiliza Conventional Commits.
+MySQL 8.4, banco `associacao_pescadores`.
 
-Exemplos:
+| Tabela | Conteúdo |
+|---|---|
+| `associados` | Dados cadastrais |
+| `enderecos_associados` | Endereço (`OneToOne`, obrigatório no cadastro) |
+| `atividades_associados` | Atividade pesqueira (`OneToOne`, opcional em registros antigos) |
+| `migrations` | Histórico do TypeORM |
 
-```text
-feat: adiciona nova funcionalidade
-fix: corrige um problema
-docs: atualiza documentação
-refactor: refatora código
-chore: configura ferramentas ou dependências
-test: adiciona testes
+As relações usam chaves estrangeiras e cascata na inserção e atualização. O schema é controlado só por migrations (`synchronize: false`).
+
+## Comandos úteis
+
+Logs, na raiz do projeto:
+
+```bash
+docker compose logs -f             # todos os serviços
+docker compose logs -f backend     # apenas um serviço
 ```
 
-### Exemplo de criação de branch
+Dentro de `backend/`:
+
+| Comando | Ação |
+|---|---|
+| `npm run start:dev` | Servidor em modo de desenvolvimento |
+| `npm run build` | Build |
+| `npm run migration:generate -- src/database/migrations/Nome` | Gera uma migration |
+| `npm run migration:run` | Executa as pendentes |
+| `npm run migration:show` | Mostra o estado |
+| `npm run migration:revert` | Reverte a última |
+
+## Contribuição
+
+Fluxo: `main` (estável) ← `develop` (integração) ← `feature/*`. Branch atual: `feature/associados`.
 
 ```bash
 git checkout develop
@@ -767,90 +236,16 @@ git pull origin develop
 git checkout -b feature/nome-da-funcionalidade
 ```
 
----
+Commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 
-## 18. Funcionalidades e andamento do MVP
+Antes de enviar alterações, rode o build e mantenha o Swagger atualizado.
 
-### Backend
+## Roadmap
 
-- [x] Estrutura inicial do NestJS.
-- [x] Configuração do TypeORM.
-- [x] Configuração do MySQL 8.4.
-- [x] Configuração do Docker Compose.
-- [x] Entidade de associados.
-- [x] Entidade de endereços.
-- [x] Relacionamento OneToOne.
-- [x] Migration inicial de associados.
-- [x] Cadastro de associados.
-- [x] Consulta por ID.
-- [x] Listagem de associados.
-- [x] Filtros por nome, CPF e status.
-- [x] Paginação.
-- [x] Atualização parcial de associados.
-- [x] Atualização parcial de endereços.
-- [x] Inativação de associados.
-- [x] Validação personalizada de CPF.
-- [x] Tratamento de CPF duplicado.
-- [x] Validação global de DTOs.
-- [x] Documentação inicial com Swagger.
-- [x] DTOs de resposta.
-- [ ] Finalizar documentação dos modelos de resposta em todos os endpoints.
-- [ ] Testes automatizados.
-
-### Mensalidades
-
-- [ ] Entidade de mensalidades.
-- [ ] Geração de mensalidades por competência.
-- [ ] Controle de vencimento.
-- [ ] Registro de pagamentos.
-- [ ] Pagamentos parciais.
-- [ ] Cálculo de saldo pendente.
-- [ ] Histórico de pagamentos.
-- [ ] Identificação de mensalidades atrasadas.
-
-### Autenticação e autorização
-
-- [ ] Cadastro de usuários administrativos.
-- [ ] Autenticação com JWT.
-- [ ] Hash de senhas com bcrypt.
-- [ ] Controle de permissões.
-- [ ] Proteção das rotas administrativas.
-
-### Dashboard
-
-- [ ] Resumo de associados ativos e inativos.
-- [ ] Novos associados.
-- [ ] Resumo financeiro.
-- [ ] Mensalidades pendentes e atrasadas.
-
-### Frontend
-
-- [ ] Estrutura inicial do React.
-- [ ] Configuração do Vite.
-- [ ] Configuração do Tailwind CSS.
-- [ ] Integração com a API.
-- [ ] Tela de autenticação.
-- [ ] Dashboard administrativo.
-- [ ] Cadastro de associados.
-- [ ] Listagem e pesquisa de associados.
-- [ ] Gerenciamento de mensalidades.
-
----
-
-## 19. Observações importantes
-
-- Não habilitar `synchronize: true` em ambientes compartilhados ou de produção.
-- Utilizar migrations para alterações no banco.
-- Não versionar arquivos `.env`, credenciais ou senhas.
-- Não remover volumes Docker sem antes realizar backup.
-- Preservar o histórico dos associados por meio da inativação.
-- Associados inativos não devem receber novas mensalidades automaticamente.
-- Após clonar o projeto em outra máquina, conferir os arquivos `.env.example` e preencher as configurações locais.
-- Executar o build após alterações importantes no backend.
-- Manter a documentação Swagger atualizada conforme novos endpoints forem implementados.
-
----
-
-## 20. Repositório
-
-[GitHub — associacao-pescadores](https://github.com/GeovaneSilvaP/associacao-pescadores)
+- [x] **Base:** NestJS, TypeORM, MySQL e Docker Compose
+- [x] **Associados (API):** cadastro, consulta, filtros, atualização, inativação, endereço, atividade pesqueira e Swagger
+- [ ] **Testes automatizados**
+- [ ] **Mensalidades:** geração por competência, vencimento, pagamentos totais e parciais, saldo, histórico e atrasos (associados inativos não recebem novas cobranças)
+- [ ] **Autenticação:** usuários administrativos, JWT, bcrypt, permissões e proteção de rotas
+- [ ] **Dashboard:** associados ativos, inativos e novos, resumo financeiro e pendências
+- [ ] **Frontend:** estrutura React, Vite e Tailwind, integração com a API e telas

@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { QueryFailedError } from 'typeorm';
@@ -56,12 +57,25 @@ export class AssociadosService {
       }
     }
 
-    const { endereco, ...dadosAssociado } = dados;
+    const { endereco, atividade, ...dadosAssociado } = dados;
 
     Object.assign(associado, dadosAssociado);
 
     if (endereco) {
       Object.assign(associado.endereco, endereco);
+    }
+
+    if (atividade) {
+      if (associado.atividade) {
+        Object.assign(associado.atividade, atividade);
+      } else {
+        if (!atividade.grupoAlvoPesca || !atividade.localPesca) {
+          throw new BadRequestException(
+            'Para cadastrar a atividade, informe o grupo-alvo da pesca e o local de pesca.',
+          );
+        }
+        associado.atividade = atividade as NonNullable<Associado['atividade']>;
+      }
     }
 
     return this.salvarComTratamento(associado);

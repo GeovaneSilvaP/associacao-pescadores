@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 
 import { Associado } from '../associados/entities/associado.entity.js';
 import { EnderecoAssociado } from '../associados/entities/endereco-associado.entity.js';
+import { AtividadeAssociado } from '../associados/entities/atividade-associado.entity.js';
 
 export default new DataSource({
   type: 'mysql',
@@ -14,7 +15,7 @@ export default new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
 
-  entities: [Associado, EnderecoAssociado],
+  entities: [Associado, EnderecoAssociado, AtividadeAssociado],
 
   migrations: ['src/database/migrations/*.ts'],
 

@@ -35,7 +35,8 @@ export class AssociadosController {
   @Post()
   @ApiOperation({
     summary: 'Cadastrar associado',
-    description: 'Cadastra um novo associado e seu endereço.',
+    description:
+      'Cadastra um novo associado, incluindo seus dados pessoais, endereço residencial e atividade exercida.',
   })
   @ApiCreatedResponse({
     description: 'Associado cadastrado com sucesso.',
@@ -69,7 +70,8 @@ export class AssociadosController {
   @Get(':id')
   @ApiOperation({
     summary: 'Buscar associado por ID',
-    description: 'Retorna os dados de um associado específico.',
+    description:
+      'Retorna os dados pessoais, endereço residencial e atividade de um associado. A atividade poderá ser null caso ainda não tenha sido cadastrada.',
   })
   @ApiParam({
     name: 'id',
@@ -93,7 +95,8 @@ export class AssociadosController {
   @Patch(':id')
   @ApiOperation({
     summary: 'Atualizar associado',
-    description: 'Atualiza parcialmente os dados cadastrais e o endereço.',
+    description:
+      'Atualiza parcialmente os dados pessoais, endereço residencial e atividade do associado. Caso o associado ainda não possua atividade cadastrada, é necessário informar grupoAlvoPesca e localPesca para criá-la.',
   })
   @ApiParam({
     name: 'id',
