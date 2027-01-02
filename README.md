@@ -1,297 +1,251 @@
-# Sistema de Gestão para Associação de Pescadores
+# 🎣 Sistema de Gestão de Associação de Pescadores
 
-Sistema web desenvolvido para modernizar e facilitar a administração de uma associação de pescadores, centralizando o cadastro de associados, o controle de mensalidades, pagamentos e informações administrativas.
+Sistema web para a administração de uma associação de pescadores: centraliza o cadastro de associados e suas atividades pesqueiras e, futuramente, o controle de mensalidades.
 
-O projeto está sendo desenvolvido como um MVP, com foco em organização, segurança, manutenção e boas práticas de desenvolvimento Full Stack.
+**Status:** em desenvolvimento (MVP). O módulo de associados está implementado no backend, ainda sem testes automatizados.
 
-## Status do projeto
+> ⚠️ **A API ainda não tem autenticação.** Como o sistema lida com dados pessoais, não a exponha em rede pública e use apenas dados fictícios no desenvolvimento.
 
-<escape>🚧</escape> Em desenvolvimento.
+## Sumário
 
-Atualmente, estamos estruturando a infraestrutura, o backend e o ambiente de desenvolvimento. As funcionalidades de negócio serão implementadas gradualmente.
+- [Tecnologias](#tecnologias)
+- [Como executar](#como-executar)
+- [Funcionalidades](#funcionalidades)
+- [API](#api)
+- [Arquitetura](#arquitetura)
+- [Banco de dados](#banco-de-dados)
+- [Comandos úteis](#comandos-úteis)
+- [Contribuição](#contribuição)
+- [Roadmap](#roadmap)
 
 ## Tecnologias
 
-### Backend
-- [Node.js](https://nodejs.org/)
-- [NestJS](https://nestjs.com/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [TypeORM](https://typeorm.io/)
-- [MySQL 8.4](https://www.mysql.com/)
-- JWT para autenticação
-- Bcrypt para hash de senhas
-- Class Validator e Class Transformer para validação
-- Swagger para documentação da API
+| Camada | Tecnologias |
+|---|---|
+| Backend | Node.js 22+, NestJS, TypeScript, TypeORM, class-validator, class-transformer, Swagger |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Banco e infraestrutura | MySQL 8.4, Docker, Docker Compose |
 
-### Frontend
-- [React](https://react.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- React Router DOM
-- Axios
-- React Hook Form
-- Zod
-- Recharts
-- Lucide React
+## Como executar
 
-### Infraestrutura e ferramentas
-- Docker
-- Docker Compose
-- Git e GitHub
-- MySQL Workbench / DBeaver
+### Pré-requisitos
+
+- Git
+- Node.js 22 ou superior e npm
+- Docker e Docker Compose
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/GeovaneSilvaP/associacao-pescadores.git
+cd associacao-pescadores
+git checkout feature/associados
+```
+
+### 2. Configurar o ambiente
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
+
+Revise os valores conforme o seu ambiente. **Nunca versione arquivos `.env`**; os `.env.example` devem conter apenas valores fictícios ou não sensíveis.
+
+| Onde o backend ou comando roda | Host do MySQL | Porta |
+|---|---|---|
+| Dentro do Docker Compose | `mysql` | `3306` |
+| Direto no computador | `127.0.0.1` | `3307` |
+
+### 3. Subir o banco e executar as migrations
+
+```bash
+docker compose up -d mysql
+docker compose ps          # aguarde o MySQL ficar "healthy"
+
+cd backend
+npm ci
+npm run migration:run      # usa a conexão local (127.0.0.1:3307)
+cd ..
+```
+
+### 4. Iniciar a aplicação
+
+```bash
+docker compose up -d --build
+docker compose ps          # mostra os serviços e as portas publicadas
+```
+
+Documentação interativa da API: <http://localhost:3000/api/docs>
+
+Para rodar o backend fora do Docker, use `npm run start:dev` dentro de `backend/`. Não deixe o container `backend` ativo ao mesmo tempo se ambos usarem a mesma porta.
+
+> ⚠️ **Não use `docker compose down -v`** para desligar o projeto: a opção `-v` remove o volume `mysql_data` e apaga os dados do banco.
+
+## Funcionalidades
+
+### Implementadas (associados)
+
+- Cadastro com dados pessoais, documentos, contato, endereço e atividade pesqueira
+- Consulta por ID e listagem paginada, com filtros por nome, CPF e status
+- Atualização parcial (`PATCH`) de dados, endereço e atividade
+- Inativação sem exclusão física, preservando o histórico
+- Validação de CPF (11 dígitos, sequências repetidas e dígitos verificadores) e bloqueio de duplicidade, inclusive em operações concorrentes
+
+### Previstas
+
+Mensalidades e pagamentos, autenticação e autorização, dashboard administrativo e interface web.
+
+### Regras do cadastro
+
+- **Endereço:** obrigatório no cadastro.
+- **Atividade pesqueira:** obrigatória em novos cadastros, com `grupoAlvoPesca` e `localPesca`.
+- **Registros antigos:** podem não ter atividade (`atividade: null`). Para criá-la via `PATCH`, envie os dois campos obrigatórios.
+- **Inativação:** altera o status para `inativo`. Inativar novamente retorna `409`.
+
+<details>
+<summary>Campos do cadastro</summary>
+
+- **Pessoais:** nome completo, CPF, data de nascimento, sexo, estado civil, escolaridade, profissão, alfabetização, tipo de associado, nome da mãe e do pai
+- **Documentos:** RG, CNH, passaporte, PIS, NIT, NIS, PASEP e título de eleitor
+- **Contato:** WhatsApp, telefone fixo e e-mail
+- **Endereço:** CEP, logradouro, número, complemento, bairro, cidade, estado e ponto de referência
+- **Atividade:** grupo-alvo, ambiente, local e categoria de pesca, forma de atuação, animais de produção rural, UF, município, local e nome do ponto de pesca
+
+</details>
+
+## API
+
+Prefixo global: `/api`
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/associados` | Cadastra associado, endereço e atividade |
+| `GET` | `/api/associados` | Lista associados |
+| `GET` | `/api/associados/:id` | Busca por ID |
+| `PATCH` | `/api/associados/:id` | Atualiza parcialmente |
+| `PATCH` | `/api/associados/:id/inativar` | Inativa |
+
+### Filtros e paginação
+
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `nome` | Busca parcial pelo nome | — |
+| `cpf` | Filtra pelo CPF | — |
+| `status` | `ativo` ou `inativo` | — |
+| `pagina` | Número da página | `1` |
+| `limite` | Registros por página (máx. 100) | `10` |
+
+```http
+GET /api/associados?nome=João&status=ativo&pagina=1&limite=10
+```
+
+A resposta contém `dados`, `total`, `pagina`, `limite`, `totalPaginas`, `temPaginaAnterior` e `temProximaPagina`.
+
+### Exemplo de atualização parcial
+
+```http
+PATCH /api/associados/1
+Content-Type: application/json
+```
+
+```json
+{
+  "endereco": { "cidade": "Cajari" },
+  "atividade": { "municipio": "São José de Ribamar" }
+}
+```
+
+Somente os campos enviados são alterados (este exemplo considera que o associado já tem atividade cadastrada).
+
+### Respostas HTTP
+
+| Código | Significado |
+|---|---|
+| `200` | Sucesso |
+| `201` | Recurso criado |
+| `400` | Dados ou parâmetros inválidos |
+| `404` | Registro não encontrado |
+| `409` | CPF duplicado ou associado já inativo |
+
+A validação é global (`ValidationPipe` com `whitelist`, `forbidNonWhitelisted` e `transform`): propriedades não declaradas nos DTOs fazem a requisição ser rejeitada.
 
 ## Arquitetura
-
-O backend seguirá o padrão Layered Architecture (Arquitetura em Camadas), separando as responsabilidades da aplicação:
 
 ```text
 Controller → Service → Repository → Database
 ```
 
-- **Controller:** recebe as requisições HTTP e retorna as respostas.
+- **Controller:** recebe as requisições e retorna as respostas.
 - **Service:** concentra as regras de negócio.
-- **Repository:** gerencia o acesso e a persistência dos dados.
-- **Database:** armazena as informações da aplicação.
+- **Repository:** consulta e persiste os dados.
 
-O projeto também utilizará DTOs, validações, migrations e módulos independentes no NestJS.
-
-## Funcionalidades
-
-### Gestão de associados
-- [ ] Cadastro de associados.
-- [ ] Listagem e consulta de associados.
-- [ ] Atualização cadastral.
-- [ ] Pesquisa por nome e CPF.
-- [ ] Filtros por situação.
-- [ ] Inativação de associados.
-- [ ] Histórico de alterações cadastrais.
-
-### Gestão de mensalidades
-- [ ] Geração de mensalidades.
-- [ ] Consulta por associado e competência.
-- [ ] Controle de mensalidades pendentes.
-- [ ] Identificação de mensalidades atrasadas.
-- [ ] Controle de pagamentos parciais.
-- [ ] Histórico financeiro.
-
-### Pagamentos
-- [ ] Registro de pagamentos.
-- [ ] Consulta de pagamentos.
-- [ ] Cálculo de saldo restante.
-- [ ] Identificação da forma de pagamento.
-
-### Autenticação e usuários
-- [ ] Login administrativo.
-- [ ] Autenticação JWT.
-- [ ] Gerenciamento de usuários.
-- [ ] Controle de permissões.
-- [ ] Proteção de rotas.
-
-### Dashboard
-- [ ] Total de associados.
-- [ ] Associados ativos e inativos.
-- [ ] Novos associados no mês.
-- [ ] Mensalidades pagas, pendentes e atrasadas.
-- [ ] Total arrecadado.
-- [ ] Gráficos administrativos.
+```text
+backend/src/
+├── app.module.ts
+├── main.ts
+├── associados/
+│   ├── associados.{controller,module,service}.ts
+│   ├── dto/            # entrada, filtros e respostas
+│   ├── entities/       # associado, endereço e atividade
+│   ├── enums/          # valores permitidos
+│   └── repositories/
+├── common/validators/  # validação de CPF
+└── database/           # módulo, data source e migrations
+```
 
 ## Banco de dados
 
-Banco planejado: `associacao_pescadores`.
+MySQL 8.4, banco `associacao_pescadores`.
 
-Tabelas previstas:
-
-| Tabela | Responsabilidade |
+| Tabela | Conteúdo |
 |---|---|
-| `associados` | Dados cadastrais dos associados |
-| `mensalidades` | Competências, valores e vencimentos |
-| `pagamentos` | Registro dos pagamentos realizados |
-| `usuarios` | Usuários administrativos |
-| `historico_associados` | Histórico de alterações cadastrais |
+| `associados` | Dados cadastrais |
+| `enderecos_associados` | Endereço (`OneToOne`, obrigatório no cadastro) |
+| `atividades_associados` | Atividade pesqueira (`OneToOne`, opcional em registros antigos) |
+| `migrations` | Histórico do TypeORM |
 
-### Principais regras de negócio
+As relações usam chaves estrangeiras e cascata na inserção e atualização. O schema é controlado só por migrations (`synchronize: false`).
 
-- Cada associado deverá possuir um CPF único.
-- Associados inativos não deverão receber novas mensalidades automaticamente.
-- Um associado não poderá possuir duas mensalidades para a mesma competência.
-- Uma mensalidade poderá receber pagamentos parciais.
-- O sistema deverá calcular o saldo restante de cada mensalidade.
-- Os registros financeiros e históricos deverão ser preservados.
+## Comandos úteis
 
-A estrutura será controlada por migrations do TypeORM, mantendo `synchronize: false`.
-
-## Estrutura do projeto
-
-```text
-associacao-pescadores/
-├── backend/
-│   ├── src/
-│   │   ├── database/
-│   │   ├── modules/
-│   │   │   ├── auth/
-│   │   │   ├── usuarios/
-│   │   │   ├── associados/
-│   │   │   ├── mensalidades/
-│   │   │   ├── pagamentos/
-│   │   │   ├── dashboard/
-│   │   │   └── historico/
-│   │   ├── app.module.ts
-│   │   └── main.ts
-│   ├── Dockerfile
-│   └── .env
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   ├── contexts/
-│   │   ├── types/
-│   │   └── utils/
-│   └── Dockerfile
-│
-├── docker-compose.yml
-├── .env
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-A estrutura poderá evoluir conforme os módulos forem implementados.
-
-## Docker e ambiente de desenvolvimento
-
-A aplicação está planejada para executar três serviços independentes:
-
-| Serviço | Porta no computador |
-|---|---:|
-| Frontend | 5173 |
-| Backend | 3000 |
-| MySQL | 3307 |
-
-O MySQL utilizará a porta interna 3306. O mapeamento externo para 3307 evita conflitos com instalações locais de MySQL ou MariaDB.
-
-O Docker Compose utilizará volumes persistentes para armazenar os dados do banco e facilitar o desenvolvimento.
-
-### Executar o projeto
-
-Após a configuração do Docker Compose:
+Logs, na raiz do projeto:
 
 ```bash
-docker compose config
-docker compose build
-docker compose up -d
+docker compose logs -f             # todos os serviços
+docker compose logs -f backend     # apenas um serviço
 ```
 
-Consultar os containers:
+Dentro de `backend/`:
 
-```bash
-docker compose ps
-```
-
-Consultar logs:
-
-```bash
-docker compose logs -f
-```
-
-Parar os containers sem remover os dados:
-
-```bash
-docker compose down
-```
-
-## Estratégia de branches
-
-O projeto utiliza Git Flow simplificado.
-
-| Branch | Finalidade |
+| Comando | Ação |
 |---|---|
-| `main` | Versões estáveis do projeto |
-| `develop` | Integração das funcionalidades |
-| `feature/*` | Desenvolvimento de funcionalidades específicas |
+| `npm run start:dev` | Servidor em modo de desenvolvimento |
+| `npm run build` | Build |
+| `npm run migration:generate -- src/database/migrations/Nome` | Gera uma migration |
+| `npm run migration:run` | Executa as pendentes |
+| `npm run migration:show` | Mostra o estado |
+| `npm run migration:revert` | Reverte a última |
 
-Exemplos de branches:
+## Contribuição
 
-```text
-main
-develop
-├── feature/docker-setup
-├── feature/associados
-├── feature/mensalidades
-├── feature/pagamentos
-├── feature/auth
-└── feature/dashboard
+Fluxo: `main` (estável) ← `develop` (integração) ← `feature/*`. Branch atual: `feature/associados`.
+
+```bash
+git checkout develop
+git pull origin develop
+git checkout -b feature/nome-da-funcionalidade
 ```
 
-### Fluxo de desenvolvimento
+Commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 
-1. Criar uma branch `feature/*` a partir de `develop`.
-2. Desenvolver a funcionalidade.
-3. Realizar testes e validações.
-4. Abrir Pull Request para `develop`.
-5. Integrar as funcionalidades.
-6. Quando a versão estiver estável, integrar `develop` em `main`.
+Antes de enviar alterações, rode o build e mantenha o Swagger atualizado.
 
-## Progresso do desenvolvimento
+## Roadmap
 
-### Etapas iniciadas ou preparadas
-- [x] Definição do objetivo e escopo inicial do MVP.
-- [x] Escolha das tecnologias do backend.
-- [x] Criação inicial do projeto NestJS.
-- [x] Instalação das dependências principais do backend.
-- [x] Definição da arquitetura em camadas.
-- [x] Definição da utilização de MySQL e TypeORM.
-- [x] Planejamento da configuração do banco e variáveis de ambiente.
-- [x] Definição da estrutura inicial do frontend.
-- [x] Planejamento dos Dockerfiles.
-- [x] Planejamento do Docker Compose.
-
-### Próximas etapas
-- [ ] Finalizar e validar o Docker Compose.
-- [ ] Validar a conexão entre NestJS e MySQL.
-- [ ] Configurar migrations do TypeORM.
-- [ ] Implementar o módulo de associados.
-- [ ] Implementar o módulo de mensalidades.
-- [ ] Implementar o módulo de pagamentos.
-- [ ] Implementar autenticação e autorização.
-- [ ] Implementar dashboard.
-- [ ] Desenvolver as telas e integrar o frontend.
-- [ ] Implementar testes automatizados.
-
-> Os itens marcados como planejados ainda precisam ser implementados e validados no ambiente de desenvolvimento.
-
-## Convenção de commits
-
-Utilizaremos mensagens de commit padronizadas, seguindo uma convenção baseada em Conventional Commits:
-
-```text
-feat: adiciona cadastro de associados
-fix: corrige validação de CPF
-refactor: reorganiza camada de serviços
-docs: atualiza documentação do projeto
-test: adiciona testes do módulo de associados
-chore: configura Docker Compose
-```
-
-## Segurança
-
-- Arquivos `.env` não devem ser enviados ao GitHub.
-- Credenciais e senhas reais não devem ser incluídas no código.
-- Utilizar `.env.example` para documentar as variáveis necessárias.
-- Senhas de usuários devem ser armazenadas com hash seguro.
-- Endpoints privados deverão exigir autenticação e autorização.
-
-## Objetivo final
-
-Entregar um sistema web administrativo completo, seguro e organizado para uma associação de pescadores, facilitando a gestão dos associados e o controle financeiro da instituição.
-
----
-
-**Projeto em desenvolvimento.**
-
-As informações deste README serão atualizadas conforme novas funcionalidades, configurações e melhorias forem implementadas.
+- [x] **Base:** NestJS, TypeORM, MySQL e Docker Compose
+- [x] **Associados (API):** cadastro, consulta, filtros, atualização, inativação, endereço, atividade pesqueira e Swagger
+- [ ] **Testes automatizados**
+- [ ] **Mensalidades:** geração por competência, vencimento, pagamentos totais e parciais, saldo, histórico e atrasos (associados inativos não recebem novas cobranças)
+- [ ] **Autenticação:** usuários administrativos, JWT, bcrypt, permissões e proteção de rotas
+- [ ] **Dashboard:** associados ativos, inativos e novos, resumo financeiro e pendências
+- [ ] **Frontend:** estrutura React, Vite e Tailwind, integração com a API e telas
