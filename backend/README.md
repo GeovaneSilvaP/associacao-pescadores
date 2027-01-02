@@ -1,126 +1,224 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend — Sistema de Gestão de Associação de Pescadores
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST para o cadastro e a gestão de associados, feita com **NestJS**, **TypeScript**, **TypeORM** e **MySQL 8.4**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+> Visão geral do sistema e roadmap completo no [README principal](../README.md).
 
-## Description
+> ⚠️ **A API ainda não tem autenticação.** Não a exponha em rede pública e use apenas dados fictícios no desenvolvimento.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Sumário
 
-## Project setup
+- [Início rápido](#início-rápido)
+- [Endpoints](#endpoints)
+- [Regras de negócio](#regras-de-negócio)
+- [Validação e erros](#validação-e-erros)
+- [Banco de dados e migrations](#banco-de-dados-e-migrations)
+- [Arquitetura](#arquitetura)
+- [Scripts](#scripts)
+
+## Início rápido
+
+**Pré-requisitos:** Node.js 22+, npm, Docker e Docker Compose.
 
 ```bash
-$ npm install
+# Na raiz do projeto
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up -d mysql
+docker compose ps            # aguarde o MySQL ficar "healthy"
+
+# No backend
+cd backend
+npm ci
+npm run migration:run
+npm run start:dev
 ```
 
-## Compile and run the project
+Swagger: <http://localhost:3000/api/docs>
+
+### Variáveis de ambiente
+
+Exemplo de `backend/.env` para rodar o backend direto no computador:
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_USERNAME=seu_usuario
+DB_PASSWORD=sua_senha
+DB_DATABASE=associacao_pescadores
+```
+
+Dentro da rede do Docker Compose, o host é `mysql` e a porta é `3306`. Nunca versione arquivos `.env`.
+
+### Executando tudo com Docker
+
+Na raiz do projeto:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+docker compose up -d --build     # inicia e reconstrói as imagens
+docker compose logs -f backend   # acompanha os logs
+docker compose down              # para os serviços
 ```
 
-## Run tests
+> ⚠️ **Não use `docker compose down -v`:** a opção `-v` remove os volumes e apaga os dados do banco.
 
-```bash
-# unit tests
-$ npm run test
+Não rode o `start:dev` junto com o container `backend` se ambos usarem a mesma porta.
 
-# e2e tests
-$ npm run test:e2e
+## Endpoints
 
-# test coverage
-$ npm run test:cov
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/associados` | Cadastra associado, endereço e atividade |
+| `GET` | `/api/associados` | Lista com filtros e paginação |
+| `GET` | `/api/associados/:id` | Busca por ID |
+| `PATCH` | `/api/associados/:id` | Atualiza parcialmente |
+| `PATCH` | `/api/associados/:id/inativar` | Inativa |
+
+Os contratos de requisição e resposta estão documentados no Swagger.
+
+### Filtros e paginação
+
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `nome` | Busca parcial pelo nome | — |
+| `cpf` | Filtra pelo CPF | — |
+| `status` | `ativo` ou `inativo` | — |
+| `pagina` | Número da página | `1` |
+| `limite` | Registros por página (máx. 100) | `10` |
+
+```http
+GET /api/associados?nome=João&status=ativo&pagina=1&limite=10
 ```
 
-## Deployment
+A resposta contém `dados`, `total`, `pagina`, `limite`, `totalPaginas`, `temPaginaAnterior` e `temProximaPagina`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Regras de negócio
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Cadastro
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+- **Endereço:** obrigatório, enviado como objeto aninhado em `endereco`.
+- **Atividade pesqueira:** obrigatória em novos cadastros, enviada em `atividade`, com `grupoAlvoPesca` e `localPesca`.
+- **CPF:** precisa ter 11 dígitos válidos e não repetidos em sequência. Duplicidades retornam `409`, inclusive em operações concorrentes.
+
+<details>
+<summary>Campos do cadastro</summary>
+
+- **Pessoais:** nome completo, CPF, data de nascimento, sexo, estado civil, escolaridade, profissão, alfabetização, tipo de associado, nome da mãe e do pai
+- **Documentos:** RG, CNH, passaporte, órgão e país emissor, PIS, NIT, NIS, PASEP, título de eleitor, zona e seção
+- **Contato:** WhatsApp, telefone fixo e e-mail
+- **Datas:** filiação, admissão, aposentadoria e falecimento
+- **Endereço:** CEP, logradouro, número, complemento, bairro, cidade, estado e ponto de referência
+- **Atividade:** grupo-alvo, ambiente, local e categoria de pesca, forma de atuação, animais de produção rural, UF, município, local e nome do ponto de pesca
+
+</details>
+
+### Atualização parcial
+
+Só os campos enviados são alterados:
+
+```json
+{
+  "endereco": { "cidade": "Cajari" }
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Associados antigos podem retornar `"atividade": null`. Para criar a atividade via `PATCH`, envie os dois campos obrigatórios:
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
+```json
+{
+  "atividade": {
+    "grupoAlvoPesca": "peixes",
+    "localPesca": "rio"
+  }
+}
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+### Inativação
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+O registro não é excluído: o status muda para `inativo`, preservando o histórico. Inativar um associado já inativo retorna `409`.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+## Validação e erros
 
-## Resources
+```typescript
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }),
+);
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Requisições com propriedades não declaradas nos DTOs são **rejeitadas**, e os valores recebidos são convertidos para os tipos definidos.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Código | Significado |
+|---|---|
+| `200` | Sucesso |
+| `201` | Recurso criado |
+| `400` | Dados ou parâmetros inválidos |
+| `404` | Registro não encontrado |
+| `409` | CPF duplicado ou associado já inativo |
 
-## Support
+## Banco de dados e migrations
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Banco: `associacao_pescadores` (MySQL 8.4).
 
-## Stay in touch
+| Entidade | Tabela | Relação com `Associado` |
+|---|---|---|
+| `Associado` | `associados` | — |
+| `EnderecoAssociado` | `enderecos_associados` | `OneToOne`, obrigatória |
+| `AtividadeAssociado` | `atividades_associados` | `OneToOne`, opcional |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+As relações usam chaves estrangeiras e cascata na inserção e atualização. O banco também tem exclusão em cascata, mas a API só oferece inativação.
 
-## License
+O schema é alterado somente por migrations (`synchronize: false`):
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Comando | Ação |
+|---|---|
+| `npm run migration:generate -- src/database/migrations/Nome` | Gera uma migration |
+| `npm run migration:run` | Executa as pendentes |
+| `npm run migration:show` | Mostra o estado |
+| `npm run migration:revert` | Reverte a última |
+
+## Arquitetura
+
+```text
+Controller → Service → Repository → Database
+```
+
+- **Controller:** recebe as requisições, valida parâmetros e encaminha as operações.
+- **Service:** regras de negócio e tratamento de exceções.
+- **Repository:** consultas e persistência.
+
+```text
+src/
+├── associados/
+│   ├── dto/            # entrada, filtros e respostas
+│   ├── entities/       # associado, endereço e atividade
+│   ├── enums/          # valores permitidos
+│   ├── repositories/
+│   └── associados.{controller,module,service}.ts
+├── common/validators/  # validação de CPF
+├── database/           # módulo, data source e migrations
+├── app.module.ts
+└── main.ts
+```
+
+## Scripts
+
+| Comando | Ação |
+|---|---|
+| `npm run start:dev` | Desenvolvimento |
+| `npm run build` | Build |
+| `npm run start:prod` | Executa o build de produção |
+| `npm run test` | Testes unitários |
+| `npm run test:e2e` | Testes end-to-end |
+| `npm run test:cov` | Cobertura |
+
+> A cobertura automatizada das funcionalidades ainda está pendente.
+
+Antes de enviar alterações, rode o build e mantenha o Swagger atualizado.
+
+## Próximas implementações
+
+Autenticação e autorização, mensalidades (incluindo pagamentos parciais e atrasos), dashboard e histórico de alterações cadastrais. Associados inativos não devem receber novas mensalidades.
